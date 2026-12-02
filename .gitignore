@@ -24,4 +24,4 @@ rustc-ice-*.txt
 #.idea/
 
 # Agents rules
-AGETNS.md
+AGENTS.md
