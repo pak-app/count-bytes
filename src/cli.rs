@@ -22,9 +22,13 @@ pub struct Args {
 
     /// Show files sizes too inside directories
     #[arg(long)]
-    pub show_files: bool,
+    pub show_only_files: bool,
 
     /// Show sizes in tree view (only for directories)
     #[arg(short = 't', long)]
     pub tree_view: bool,
+
+    /// Show only directories
+    #[arg(long)]
+    pub show_only_dir: bool
 }

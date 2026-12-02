@@ -45,10 +45,11 @@ fn calculate_size(
     let mut dir_size = 0;
 
     let d_diff = depth_diff(root_path, path);
-    if d_diff > max_depth {
-        return 0;
-    }
     
+    if max_depth.map_or(false, |max| d_diff > Some(max)) {
+        return 0
+    }
+
     for entry in entities {
         let entry = entry.unwrap();
         let entry_path = entry.path();
