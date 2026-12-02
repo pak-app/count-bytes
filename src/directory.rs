@@ -58,7 +58,7 @@ fn calculate_size(
             dir_size += calculate_size(&entry_path, is_human_readable, root_path, max_depth);
         } else {
             let mut file_size: u64 = 0;
-            match get_file_size(path.clone()) {
+            match get_file_size(entry_path.clone()) {
                 Ok(size) => file_size = size,
                 Err(err) => eprintln!("Error occured: {}", err),
             }
