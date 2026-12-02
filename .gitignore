@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # Agents rules
 AGENTS.md
+
+# Test directories
+test_dir/
