@@ -8,14 +8,14 @@ A simple CLI tool to calculate the size of directories and files — a lightweig
 - Human-readable output (KiB, MiB, GiB, TiB, PiB)
 - Limit directory traversal depth with `--max-depth`
 - Show individual file sizes inside directories with `--show-only-files`
-- Tree view for directory sizes with `--tree-view`
+- Colored tree view for directory sizes with `--tree-view` (`-t`)
 - Show only directories with `--show-only-dir`
 
 ## Installation
 
 ```bash
-git clone <your-repo-url>
-cd cb
+git clone https://github.com/pak-app/count-bytes.git
+cd count-bytes
 cargo build --release
 ```
 
@@ -60,9 +60,9 @@ Show individual file sizes inside a directory:
 cb -p /path/to/dir --show-only-files
 ```
 
-Tree view of directory sizes:
+Tree view of directory sizes (human-readable):
 ```bash
-cb -p /path/to/dir -t
+cb -p /path/to/dir -t -H
 ```
 
 Measure a single file:
@@ -70,15 +70,24 @@ Measure a single file:
 cb -p /path/to/file.txt
 ```
 
+## Testing
+
+Run the integration test suite with:
+```bash
+cargo test
+```
+
 ## Project Structure
 
 ```
 src/
-  main.rs      # Entry point — dispatches to file or directory processing
-  cli.rs       # CLI argument parsing with clap
-  directory.rs # Recursive directory size calculation
-  files.rs     # Single file size retrieval
-  ui.rs        # Output formatting and display
+  main.rs       # Entry point — dispatches to file or directory processing
+  cli.rs        # CLI argument parsing with clap
+  directory.rs  # Recursive directory size calculation
+  files.rs      # Single file size retrieval
+  ui.rs         # Output formatting, human-readable sizes, and colored tree view
+tests/
+  cli_tests.rs  # End-to-end CLI integration tests
 ```
 
 ## License
