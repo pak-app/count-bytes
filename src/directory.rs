@@ -1,27 +1,23 @@
 use crate::cli::Args;
 use crate::files::get_file_size;
-use crate::ui::{show_single_file_size, show_total_size};
+use crate::ui::{TreeNode, render_tree_view, show_single_file_size, show_total_size};
 use std::fs;
 use std::path::PathBuf;
-// struct File {
-//     path: PathBuf,
-//     size: u32,
-// }
-
-// struct Dir<'a> {
-//     path: &'a PathBuf,
-//     files: Vec<&'a File>,
-//     dirs: Vec<&'a Dir<'a>>,
-// }
 
 pub fn process(args: Args) {
     let path = args.path;
     let is_human_readable = args.human_readable;
     let max_depth: Option<usize> = args.max_depth;
     // let show_files = args.show_files;
-    // let tree_view = args.tree_view;
+    let tree_view = args.tree_view;
 
-    let total_size = calculate_size(&path, is_human_readable, &path, max_depth);
+    let root_node = calculate_size(&path, is_human_readable, &path, max_depth, &tree_view);
+
+    let total_size = root_node.size;
+
+    if tree_view {
+        render_tree_view(&root_node, "", "", 0);
+    }
     show_total_size(total_size, is_human_readable);
 }
 
@@ -40,32 +36,61 @@ fn calculate_size(
     is_human_readable: bool,
     root_path: &PathBuf,
     max_depth: Option<usize>,
-) -> u64 {
+    tree_view: &bool,
+) -> TreeNode {
     let entities = fs::read_dir(path).unwrap();
-    let mut dir_size = 0;
-
+    let mut dir_size: u64 = 0;
     let d_diff = depth_diff(root_path, path);
-    
+
+    let mut root_node: TreeNode = TreeNode::default();
+
+    let root_dir_name = path.file_name().unwrap().to_string_lossy().to_string();
+
     if max_depth.map_or(false, |max| d_diff > Some(max)) {
-        return 0
+        return root_node;
     }
+
+    root_node = TreeNode::new_dir(root_dir_name);
 
     for entry in entities {
         let entry = entry.unwrap();
         let entry_path = entry.path();
 
         if entry_path.is_dir() {
-            dir_size += calculate_size(&entry_path, is_human_readable, root_path, max_depth);
+            // show_tree_view(prefix, branch, &name, size_str, is_dir);
+
+            root_node = calculate_size(
+                &entry_path,
+                is_human_readable,
+                root_path,
+                max_depth,
+                tree_view,
+            );
         } else {
             let mut file_size: u64 = 0;
+            let file_name = entry_path
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+
             match get_file_size(entry_path.clone()) {
                 Ok(size) => file_size = size,
                 Err(err) => eprintln!("Error occured: {}", err),
             }
-            show_single_file_size(entry_path, file_size, is_human_readable);
+
+            if !*tree_view {
+                show_single_file_size(entry_path, file_size, is_human_readable);
+            }
+            root_node
+                .children
+                .push(TreeNode::new_file(file_name, file_size));
+
             dir_size += file_size;
         }
     }
 
-    dir_size
+    root_node.size = dir_size;
+
+    root_node
 }
