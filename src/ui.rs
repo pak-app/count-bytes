@@ -74,13 +74,7 @@ pub fn show_total_size(size: u64, is_human_readable: bool) {
 }
 
 pub fn render_tree_view(node: &TreeNode, prefix: &str, branch: &str, depth: usize) {
-    render_branch(
-        prefix,
-        branch,
-        &node.name,
-        &node.size.to_string(),
-        node.is_dir,
-    );
+    render_branch(prefix, branch, &node.name, node.size, node.is_dir);
 
     let next_prefix = if depth == 0 {
         String::new()
@@ -97,28 +91,24 @@ pub fn render_tree_view(node: &TreeNode, prefix: &str, branch: &str, depth: usiz
         if c.is_dir {
             render_tree_view(c, &next_prefix, child_branch, depth + 1);
         } else {
-            render_branch(
-                &next_prefix,
-                child_branch,
-                &c.name,
-                &c.size.to_string(),
-                c.is_dir,
-            );
+            render_branch(&next_prefix, child_branch, &c.name, c.size, c.is_dir);
         }
     }
 }
 
-fn render_branch(prefix: &str, branch: &str, name: &str, size_str: &str, is_dir: bool) {
+fn render_branch(prefix: &str, branch: &str, name: &str, size: u64, is_dir: bool) {
     let name_display = if is_dir {
         name.blue().bold()
     } else {
         name.green()
     };
 
-    let branch_display = branch.cyan();
-    let size_display = size_str.dimmed();
+    let formatted_size = make_size_human_readable(size);
 
-    print!(
+    let branch_display = branch.cyan();
+    let size_display = formatted_size.dimmed();
+
+    println!(
         "{}{}{} {}",
         prefix, branch_display, name_display, size_display
     );
