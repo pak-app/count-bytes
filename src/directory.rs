@@ -59,13 +59,16 @@ fn calculate_size(
         if entry_path.is_dir() {
             // show_tree_view(prefix, branch, &name, size_str, is_dir);
 
-            root_node = calculate_size(
+            let child_node = calculate_size(
                 &entry_path,
                 is_human_readable,
                 root_path,
                 max_depth,
                 tree_view,
             );
+
+            dir_size += child_node.size;
+            root_node.children.push(child_node);
         } else {
             let mut file_size: u64 = 0;
             let file_name = entry_path
