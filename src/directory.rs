@@ -11,7 +11,14 @@ pub fn process(args: Args) {
     let tree_view = args.tree_view;
     let show_files: bool = args.show_files;
 
-    let root_node = calculate_size(&path, is_human_readable, &path, max_depth, &tree_view, &show_files);
+    let root_node = calculate_size(
+        &path,
+        is_human_readable,
+        &path,
+        max_depth,
+        &tree_view,
+        &show_files,
+    );
 
     let total_size = root_node.size;
 
@@ -37,7 +44,7 @@ fn calculate_size(
     root_path: &PathBuf,
     max_depth: Option<usize>,
     tree_view: &bool,
-    show_files: &bool
+    show_files: &bool,
 ) -> TreeNode {
     let mut dir_size: u64 = 0;
     let d_diff = depth_diff(root_path, path);
@@ -57,7 +64,11 @@ fn calculate_size(
     let entities = match fs::read_dir(path) {
         Ok(entries) => entries,
         Err(e) => {
-            eprintln!("Warning: Could not read directory {}: {}", path.display(), e);
+            eprintln!(
+                "Warning: Could not read directory {}: {}",
+                path.display(),
+                e
+            );
             return TreeNode::new_dir(root_dir_name);
         }
     };
@@ -72,16 +83,27 @@ fn calculate_size(
         let entry = entry.unwrap();
         let entry_path = entry.path();
 
-        if entry_path.is_dir() {
-            // show_tree_view(prefix, branch, &name, size_str, is_dir);
+        let metadata = match fs::symlink_metadata(&entry_path) {
+            Ok(m) => m,
+            Err(e) => {
+                eprintln!("Warning: Could not read {}: {}", entry_path.display(), e);
+                continue;
+            }
+        };
 
+        // skip the symlink files
+        if metadata.file_type().is_symlink() {
+            continue;
+        }
+
+        if entry_path.is_dir() {
             let child_node = calculate_size(
                 &entry_path,
                 is_human_readable,
                 root_path,
                 max_depth,
                 tree_view,
-                show_files
+                show_files,
             );
 
             dir_size += child_node.size;
