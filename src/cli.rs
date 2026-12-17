@@ -5,7 +5,7 @@ use std::path::PathBuf;
 #[command(
     name = "Count Bytes",
     version,
-    about = "Simple clone of du command to calcualte the size of the directories and files"
+    about = "Simple clone of du command to calculate the size of the directories and files"
 )]
 pub struct Args {
     /// Directory path or file path
