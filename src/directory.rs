@@ -37,7 +37,6 @@ fn calculate_size(
     max_depth: Option<usize>,
     tree_view: &bool,
 ) -> TreeNode {
-    let entities = fs::read_dir(path).unwrap();
     let mut dir_size: u64 = 0;
     let d_diff = depth_diff(root_path, path);
 
@@ -52,6 +51,14 @@ fn calculate_size(
                 .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
                 .unwrap_or_else(|| '.'.to_string())
         });
+
+    let entities = match fs::read_dir(path) {
+        Ok(entries) => entries,
+        Err(e) => {
+            eprintln!("Warning: Could not read directory {}: {}", path.display(), e);
+            return TreeNode::new_dir(root_dir_name);
+        }
+    };
 
     if max_depth.map_or(false, |max| d_diff > Some(max)) {
         return root_node;

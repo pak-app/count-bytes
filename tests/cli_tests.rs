@@ -73,7 +73,7 @@ fn single_file_size_in_bytes() {
     assert!(output.status.success());
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("42 bytes"), "stdout was: {stdout}");
+    assert!(stdout.contains("42 B"), "stdout was: {stdout}");
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn single_file_size_zero_bytes() {
     assert!(output.status.success());
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("0 bytes"), "stdout was: {stdout}");
+    assert!(stdout.contains("0 B"), "stdout was: {stdout}");
 }
 
 #[test]
@@ -162,4 +162,47 @@ fn directory_max_depth_zero_excludes_nested_subdirs() {
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("Total size is 100 bytes"), "stdout was: {stdout}");
+}
+
+#[test]
+fn directory_with_no_read_permission_handles_gracefully() {
+    let temp = TempDir::new("no_perm");
+    create_file_with_bytes(&temp.path().join("accessible.txt"), 100);
+
+    // Create a subdirectory with no read permissions
+    let no_access_dir = temp.path().join("no_access");
+    fs::create_dir(&no_access_dir).expect("failed to create no_access dir");
+    create_file_with_bytes(&no_access_dir.join("secret.txt"), 500);
+
+    // Remove read permission from the subdirectory
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let metadata = fs::metadata(&no_access_dir).expect("failed to get metadata");
+        let mut permissions = metadata.permissions();
+        permissions.set_mode(0o000); // No permissions
+        fs::set_permissions(&no_access_dir, permissions).expect("failed to set permissions");
+    }
+
+    let output = run_cb(&["-p", temp.path().to_str().unwrap()]);
+
+    // Should not panic, should complete with warning in stderr
+    assert!(output.status.success(), "cb should complete even with permission errors");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Warning: Could not read directory"), "stderr should contain warning about permission error");
+
+    // Total size should only count the accessible file (100 bytes)
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Total size is 100 bytes"), "stdout was: {stdout}");
+
+    // Restore permissions for cleanup (TempDir drop needs it)
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let metadata = fs::metadata(&no_access_dir).expect("failed to get metadata");
+        let mut permissions = metadata.permissions();
+        permissions.set_mode(0o755);
+        let _ = fs::set_permissions(&no_access_dir, permissions);
+    }
 }
