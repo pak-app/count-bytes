@@ -23,4 +23,7 @@ pub struct Args {
     /// Show sizes in tree view (only for directories)
     #[arg(short = 't', long)]
     pub tree_view: bool,
+
+    #[arg(short = 'f', long)]
+    pub show_files: bool
 }

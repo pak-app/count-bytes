@@ -9,8 +9,9 @@ pub fn process(args: Args) {
     let is_human_readable = args.human_readable;
     let max_depth: Option<usize> = args.max_depth;
     let tree_view = args.tree_view;
+    let show_files: bool = args.show_files;
 
-    let root_node = calculate_size(&path, is_human_readable, &path, max_depth, &tree_view);
+    let root_node = calculate_size(&path, is_human_readable, &path, max_depth, &tree_view, &show_files);
 
     let total_size = root_node.size;
 
@@ -36,6 +37,7 @@ fn calculate_size(
     root_path: &PathBuf,
     max_depth: Option<usize>,
     tree_view: &bool,
+    show_files: &bool
 ) -> TreeNode {
     let mut dir_size: u64 = 0;
     let d_diff = depth_diff(root_path, path);
@@ -79,6 +81,7 @@ fn calculate_size(
                 root_path,
                 max_depth,
                 tree_view,
+                show_files
             );
 
             dir_size += child_node.size;
@@ -96,7 +99,7 @@ fn calculate_size(
                 Err(err) => eprintln!("Error occured: {}", err),
             }
 
-            if !*tree_view {
+            if !*tree_view && *show_files {
                 show_single_file_size(entry_path, file_size, is_human_readable);
             }
             root_node
