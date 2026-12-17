@@ -1,6 +1,6 @@
 use crate::cli::Args;
 use crate::files::get_file_size;
-use crate::ui::{TreeNode, render_tree_view, show_single_file_size, show_total_size};
+use crate::ui::{render_tree_view, show_single_file_size, show_total_size, TreeNode};
 use std::fs;
 use std::path::PathBuf;
 
@@ -44,7 +44,15 @@ fn calculate_size(
 
     let mut root_node: TreeNode = TreeNode::default();
 
-    let root_dir_name = path.file_name().unwrap().to_string_lossy().to_string();
+    let root_dir_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| {
+            std::env::current_dir()
+                .ok()
+                .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
+                .unwrap_or_else(|| '.'.to_string())
+        });
 
     if max_depth.map_or(false, |max| d_diff > Some(max)) {
         return root_node;
