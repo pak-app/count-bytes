@@ -1,6 +1,6 @@
 use crate::cli::Args;
 use crate::files::get_file_size;
-use crate::ui::{render_tree_view, show_single_file_size, show_total_size, TreeNode};
+use crate::ui::{TreeNode, render_tree_view, show_single_file_size, show_total_size};
 use std::fs;
 use std::path::PathBuf;
 
@@ -8,7 +8,6 @@ pub fn process(args: Args) {
     let path = args.path;
     let is_human_readable = args.human_readable;
     let max_depth: Option<usize> = args.max_depth;
-    // let show_files = args.show_files;
     let tree_view = args.tree_view;
 
     let root_node = calculate_size(&path, is_human_readable, &path, max_depth, &tree_view);
