@@ -1,5 +1,5 @@
 use colored::Colorize;
-use std::path::PathBuf;
+use std::{fmt::format, path::PathBuf};
 
 #[derive(Debug, Default)]
 pub struct TreeNode {
@@ -55,12 +55,16 @@ fn make_size_human_readable(size: u64) -> String {
 }
 
 pub fn show_single_file_size(path: PathBuf, size: u64, is_human_readable: bool) {
+    
+    let default_spacing: usize = 20;
+    let spacing: &str = " ";
+
     if is_human_readable {
         let formatted = make_size_human_readable(size);
-
-        println!("File {} size is {}", path.display(), formatted);
+        println!("{}{}{}", formatted, spacing.repeat(default_spacing - formatted.len()), path.display());
     } else {
-        println!("File {} size is {} bytes", path.display(), size);
+        let formatted: String = format!("{size} B");
+        println!("{}{}{}", formatted, spacing.repeat(default_spacing - formatted.len()), path.display());
     }
 }
 
